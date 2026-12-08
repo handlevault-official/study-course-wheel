@@ -2,6 +2,8 @@
 
 ![Study & Course Pacing Wheel](./assets/study-wheel-banner.svg)
 
+**Live View:** [handlevault-official.github.io/study-course-wheel](https://handlevault-official.github.io/study-course-wheel/)
+
 An interactive, local-first double-wheel pacing and checkpoint planner for students and self-learners—covering math/number drills, course modules, study sprints, homework, exams, labs, and term wrap-up.
 
 ## Features
