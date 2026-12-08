@@ -1,5 +1,7 @@
 # Study & Course Pacing Wheel (10 Dials)
 
+![Study & Course Pacing Wheel](./assets/study-wheel-banner.svg)
+
 An interactive, local-first double-wheel pacing and checkpoint planner for students and self-learners—covering math/number drills, course modules, study sprints, homework, exams, labs, and term wrap-up.
 
 ## Features
