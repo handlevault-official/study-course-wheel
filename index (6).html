@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HandleVault · Student &amp; Course Pacing Wheel (10 Dials)</title>
+  <style>
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #ebf0f9;
+      --bg-pill: #dce5f5;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+      --border-soft: #c7d6ee;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --pointer-color: #1d4ed8;
+      --tick-major: #1d4ed8;
+      --tick-minor: #94a3b8;
+      --shadow-card: 0 10px 26px -10px rgba(15, 23, 42, 0.08);
+      --shadow-wheel: 0 16px 36px -12px rgba(15, 23, 42, 0.14), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+    }
+
+    [data-theme="navy_study"] {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #ebf0f9;
+      --bg-pill: #dce5f5;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+      --border-soft: #c7d6ee;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --pointer-color: #1d4ed8;
+      --tick-major: #1d4ed8;
+      --tick-minor: #94a3b8;
+    }
+
+    [data-theme="teal_focus"] {
+      --bg-page: #f2f8f7;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #e3f1ef;
+      --bg-pill: #cbe5e1;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-text: #ffffff;
+      --border-soft: #b2dcd6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --pointer-color: #0f766e;
+      --tick-major: #0f766e;
+      --tick-minor: #94a3b8;
+    }
+
+    [data-theme="indigo_notes"] {
+      --bg-page: #f5f7ff;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef2ff;
+      --bg-pill: #e0e7ff;
+      --accent: #4338ca;
+      --accent-hover: #3730a3;
+      --accent-soft: #e0e7ff;
+      --accent-text: #ffffff;
+      --border-soft: #c7d2fe;
+      --text-main: #1e1b4b;
+      --text-muted: #4b5563;
+      --pointer-color: #4338ca;
+      --tick-major: #4338ca;
+      --tick-minor: #a5b4fc;
+    }
+
+    [data-theme="forest_campus"] {
+      --bg-page: #f3f7f5;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #e6f0eb;
+      --bg-pill: #d1e5db;
+      --accent: #166534;
+      --accent-hover: #14532d;
+      --accent-soft: #dcfce7;
+      --accent-text: #ffffff;
+      --border-soft: #bbf7d0;
+      --text-main: #052e16;
+      --text-muted: #3f6212;
+      --pointer-color: #166534;
+      --tick-major: #166534;
+      --tick-minor: #86efac;
+    }
+
+    [data-theme="amber_prep"] {
+      --bg-page: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f4efe6;
+      --bg-pill: #e8e0d2;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --accent-text: #ffffff;
+      --border-soft: #e2d5be;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --pointer-color: #b45309;
+      --tick-major: #b45309;
+      --tick-minor: #a8a29e;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .theme-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+    }
+
+    .mode-nav {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .mode-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: max-content;
+      padding: 2px;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .mode-tab:active {
+      transform: scale(0.96);
+    }
+
+    .mode-tab.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .wheel-card {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mode-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-heading {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sub-options {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 14px;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .sub-opt-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sub-opt-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(82vw, 318px);
+      height: min(82vw, 318px);
+      margin: 6px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.16));
+      transition: transform 0.12s ease;
+    }
+
+    .wheel-pointer.nudge {
+      transform: translateX(-50%) scale(1.16) rotate(-4deg);
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 28%, var(--bg-surface), var(--bg-surface-alt));
+      border: 3px solid var(--border-soft);
+      box-shadow: var(--shadow-wheel);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+    }
+
+    .wheel-disc:active {
+      cursor: grabbing;
+    }
+
+    .wheel-disc.snapping {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wheel-inner-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 68%;
+      height: 68%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, var(--bg-surface), var(--bg-pill));
+      border: 2px solid var(--border-soft);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 98px;
+      height: 98px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 3px solid var(--accent);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s ease;
+    }
+
+    .wheel-hub:active {
+      transform: translate(-50%, -50%) scale(0.93);
+    }
+
+    .wheel-hub.bouncing {
+      animation: hubBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes hubBounce {
+      0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      35% { transform: translate(-50%, -50%) scale(1.13) rotate(-6deg); }
+      70% { transform: translate(-50%, -50%) scale(0.96) rotate(4deg); }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+
+    .hub-emoji {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .hub-readout {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: center;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .hub-exact-date {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    .hub-hint {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .controls-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-btn {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .step-btn:hover {
+      background-color: var(--bg-pill);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .anchor-input {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      max-width: 165px;
+      transition: border-color 0.2s ease, background-color 0.25s ease;
+    }
+
+    .anchor-input:focus {
+      border-color: var(--accent);
+    }
+
+    .helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .milestones-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .anchor-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 440px) {
+      .milestones-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .milestone-card {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: cardFadeIn 0.22s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0.65; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .milestone-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .milestone-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .milestone-exact {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .milestone-note {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .pro-note-box {
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pro-note-box p {
+      margin: 0;
+    }
+
+    .footer-area {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .kofi-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .kofi-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .footer-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-meta strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body data-theme="navy_study">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">🎓</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Study &amp; Course Wheel</h1>
+            <span class="brand-tag">HandleVault · 10 Dials</span>
+          </div>
+          <p class="brand-sub">Double-wheel pacing for number drills, modules, sets &amp; exams</p>
+        </div>
+      </div>
+
+      <button type="button" id="soundToggleBtn" class="sound-btn" aria-pressed="true" aria-label="Toggle dial tick sound">
+        <span id="soundIcon">🔊</span>
+        <span id="soundText">Soft Tick</span>
+      </button>
+    </header>
+
+    <section class="surface-card theme-strip" aria-label="Study palette themes">
+      <span class="theme-label">Desk Tone</span>
+      <div id="themeDots" class="theme-dots"></div>
+    </section>
+
+    <nav class="mode-nav" aria-label="10 Student Dials">
+      <div id="modeTabs" class="mode-tabs-list"></div>
+    </nav>
+
+    <main class="surface-card wheel-card">
+      <div class="mode-header">
+        <div class="mode-header-top">
+          <div>
+            <h2 id="modeTitle" class="mode-heading">
+              <span id="modeTitleIcon">🔢</span>
+              <span id="modeTitleText">Number &amp; Math Drills</span>
+            </h2>
+            <p id="modeDesc" class="mode-desc">Turn the dial to your Number / Problem Drill Start Date</p>
+          </div>
+          <div id="subOptionsBox" class="sub-options" style="display: none;"></div>
+        </div>
+      </div>
+
+      <div class="wheel-wrapper">
+        <div id="wheelPointer" class="wheel-pointer" aria-hidden="true">
+          <svg width="28" height="30" viewBox="0 0 28 30" fill="none">
+            <path d="M14 28L3.5 9C2.2 6.5 4.2 3 7.3 3H20.7C23.8 3 25.8 6.5 24.5 9L14 28Z" fill="var(--pointer-color)" stroke="#ffffff" stroke-width="2.4" />
+            <circle cx="14" cy="9.5" r="2.8" fill="#ffffff" fill-opacity="0.9" />
+          </svg>
+        </div>
+
+        <div id="wheelDisc" class="wheel-disc snapping" role="slider" tabindex="0" aria-label="Spin student pacing dial">
+          <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 320 320">
+            <circle cx="160" cy="160" r="134" fill="none" stroke="var(--border-soft)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <circle cx="160" cy="160" r="106" fill="none" stroke="var(--border-soft)" stroke-width="1" opacity="0.75" />
+            <g id="wheelMarks"></g>
+          </svg>
+        </div>
+
+        <div id="wheelInnerRing" class="wheel-inner-ring" aria-hidden="true">
+          <svg id="innerRingSvg" class="wheel-svg" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity="0.55" />
+            <g id="innerRingMarks"></g>
+          </svg>
+        </div>
+
+        <button type="button" id="wheelHubBtn" class="wheel-hub" title="Tap center hub to step +1" aria-label="Step dial forward by one increment">
+          <span id="hubEmoji" class="hub-emoji">🔢</span>
+          <span id="hubReadout" class="hub-readout">Dec 8</span>
+          <span id="hubExactDate" class="hub-exact-date">2026-12-08</span>
+          <span class="hub-hint">Tap +1</span>
+        </button>
+      </div>
+
+      <div class="controls-box">
+        <div class="step-row">
+          <button type="button" id="prevStepBtn" class="step-btn">◀ <span id="prevStepLabel">-1 Day</span></button>
+          <input type="date" id="dateInput" class="anchor-input" aria-label="Anchor date" />
+          <input type="time" id="timeInput" class="anchor-input" style="display: none;" aria-label="Anchor time" />
+          <button type="button" id="nextStepBtn" class="step-btn"><span id="nextStepLabel">+1 Day</span> ▶</button>
+        </div>
+        <div class="helper-row">
+          <span>Double-wheel: outer study dial + inner checkpoint dates</span>
+          <button type="button" id="resetAnchorBtn" class="reset-btn">Reset Anchor</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="milestones-section" aria-label="Study checkpoints">
+      <div class="section-header-row">
+        <h3 class="section-label">Checkpoint Schedule</h3>
+        <span id="anchorBadge" class="anchor-pill">Anchor: Dec 8 · 2026-12-08</span>
+      </div>
+
+      <div id="milestonesGrid" class="milestones-grid"></div>
+
+      <div class="surface-card pro-note-box">
+        <span id="tipEmoji" style="font-size: 16px; line-height: 1.2;" aria-hidden="true">📘</span>
+        <p id="tipText">Space out number and problem drills across days instead of cramming all sets at once.</p>
+      </div>
+    </section>
+
+    <footer class="footer-area">
+      <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="surface-card kofi-link">
+        <span aria-hidden="true">☕</span>
+        <span>Free learner tool · Helpful for your studies? Leave a <strong>$1 Ko-fi tip</strong></span>
+      </a>
+      <div class="footer-meta">
+        <strong>HandleVault · study-course-wheel (10 Dials)</strong> · Local-first (localStorage)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function todayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      }
+
+      function parseISODate(isoStr) {
+        const parts = (isoStr || '').split('-').map(Number);
+        if (parts.length === 3 && !parts.some(Number.isNaN)) {
+          return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+        }
+        const fallback = new Date();
+        return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate(), 12, 0, 0, 0);
+      }
+
+      function toISODate(dateObj) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+      }
+
+      function addDays(dateObj, days) {
+        const copy = new Date(dateObj.getTime());
+        copy.setDate(copy.getDate() + days);
+        return copy;
+      }
+
+      function addDaysISO(isoStr, days) {
+        return toISODate(addDays(parseISODate(isoStr), days));
+      }
+
+      function formatShortDate(dateObj) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[dateObj.getMonth()]} ${dateObj.getDate()}`;
+      }
+
+      function formatExactDate(dateObj) {
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${weekdays[dateObj.getDay()]}, ${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+      }
+
+      function timeToMinutes(hhmm) {
+        const parts = (hhmm || '09:00').split(':').map(Number);
+        const h = Number.isNaN(parts[0]) ? 9 : parts[0];
+        const m = Number.isNaN(parts[1]) ? 0 : parts[1];
+        return ((h * 60 + m) % 1440 + 1440) % 1440;
+      }
+
+      function minutesToHHMM(totalMins) {
+        const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+        const h = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
+      function minutesToTime12(totalMins) {
+        const wrapped = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+        const h24 = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return `${h12}:${pad2(m)} ${period}`;
+      }
+
+      const THEMES = [
+        { id: 'navy_study', name: 'Study Blue', fill: '#f4f6fb', stroke: '#1d4ed8' },
+        { id: 'teal_focus', name: 'Teal Focus', fill: '#f2f8f7', stroke: '#0f766e' },
+        { id: 'indigo_notes', name: 'Indigo Notes', fill: '#f5f7ff', stroke: '#4338ca' },
+        { id: 'forest_campus', name: 'Campus Green', fill: '#f3f7f5', stroke: '#166534' },
+        { id: 'amber_prep', name: 'Warm Prep', fill: '#faf8f5', stroke: '#b45309' }
+      ];
+
+      const DEGREES_PER_STEP = 15;
+
+      const MODES = [
+        {
+          id: 'number_drills',
+          tabLabel: '01 Number Drills',
+          emoji: '🔢',
+          title: 'Number & Math / Problem Drills',
+          desc: 'Turn the dial to your Number / Problem Set Start Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Start Today',
+          dialLabels: ['DRILL', 'SOLVE', 'ERRORS', 'RETEST', 'SPEED', 'LOCK'],
+          subOptions: [
+            { id: 'daily_set', label: 'Daily Set' },
+            { id: 'spaced_drill', label: 'Spaced Drill' }
+          ],
+          defaultSub: 'daily_set',
+          getDefaultAnchor: () => todayISO(),
+          getTip: (sub) => sub === 'spaced_drill'
+            ? 'Re-solving number problems after a 2-to-4-day gap reveals whether you truly grasped the method.'
+            : 'Keep a clean error log of sign slips, formula picks, and arithmetic steps after every set.',
+          computeMilestones: (anchor, sub) => {
+            const d = parseISODate(anchor);
+            const errorDay = sub === 'spaced_drill' ? 2 : 1;
+            const retestDay = sub === 'spaced_drill' ? 4 : 3;
+            const masteryDay = sub === 'spaced_drill' ? 7 : 5;
+            return [
+              { icon: '🔢', title: 'Core Problem Set', value: formatShortDate(d), exact: formatExactDate(d), note: 'Day 0 · Work sample & core number items' },
+              { icon: '🧮', title: 'Error & Slip Audit', value: formatShortDate(addDays(d, errorDay)), exact: formatExactDate(addDays(d, errorDay)), note: `+${errorDay}d · Tag calculation & logic mistakes` },
+              { icon: '🔁', title: 'Unassisted Retest', value: formatShortDate(addDays(d, retestDay)), exact: formatExactDate(addDays(d, retestDay)), note: `+${retestDay}d · Solve missed items without hints` },
+              { icon: '📈', title: 'Accuracy & Pace Check', value: formatShortDate(addDays(d, masteryDay)), exact: formatExactDate(addDays(d, masteryDay)), note: `+${masteryDay}d · Timed mixed-number drill` }
+            ];
+          }
+        },
+        {
+          id: 'lecture_module',
+          tabLabel: '02 Module Block',
+          emoji: '📚',
+          title: 'Lecture & Course Module Pacer',
+          desc: 'Turn the dial to your Module Start Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Start Today',
+          dialLabels: ['MODULE', 'NOTES', 'RECALL', 'APPLY', 'WRAP', 'NEXT'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => todayISO(),
+          getTip: () => 'Summarize each module in your own words right after finishing instead of only highlighting.',
+          computeMilestones: (anchor) => {
+            const d = parseISODate(anchor);
+            return [
+              { icon: '▶️', title: 'Module & Video/Lesson Pass', value: formatShortDate(d), exact: formatExactDate(d), note: 'Day 0 · Watch/read & capture key ideas' },
+              { icon: '🗂️', title: 'Structured Notes & Map', value: formatShortDate(addDays(d, 1)), exact: formatExactDate(addDays(d, 1)), note: '+1d · Condense definitions & formulas' },
+              { icon: '🧠', title: 'Active Recall Check', value: formatShortDate(addDays(d, 3)), exact: formatExactDate(addDays(d, 3)), note: '+3d · Test memory from blank page' },
+              { icon: '✅', title: 'Module Wrap & Next Prep', value: formatShortDate(addDays(d, 5)), exact: formatExactDate(addDays(d, 5)), note: '+5d · Close gaps & queue next module' }
+            ];
+          }
+        },
+        {
+          id: 'study_sprint',
+          tabLabel: '03 Study Sprint',
+          emoji: '⏱️',
+          title: 'Focused Study & Drill Session',
+          desc: 'Turn the dial to your Study Session Start Time',
+          inputType: 'time',
+          stepLabel: '15m',
+          resetText: 'Set 09:00 AM',
+          dialLabels: ['START', 'FOCUS', 'BREAK', 'RECAP', 'QUEUE', 'DONE'],
+          subOptions: [
+            { id: '50', label: '50m Block' },
+            { id: '90', label: '90m Block' }
+          ],
+          defaultSub: '50',
+          getDefaultAnchor: () => '09:00',
+          getTip: (sub) => sub === '90'
+            ? 'In a 90-minute block, pick one topic/drill set and step away for 15 minutes at the end.'
+            : 'Put notifications on silent and lock in one concrete study target before starting.',
+          computeMilestones: (anchor, sub) => {
+            const start = timeToMinutes(anchor);
+            const len = sub === '90' ? 90 : 50;
+            const mid = start + Math.round(len / 2);
+            const rest = start + len;
+            const recap = rest + 10;
+            return [
+              { icon: '🎯', title: 'Session Setup & Target', value: minutesToTime12(start), exact: minutesToHHMM(start), note: '0m · Open materials & set 1 goal' },
+              { icon: '⚡', title: 'Mid-Session Check-In', value: minutesToTime12(mid), exact: minutesToHHMM(mid), note: `+${Math.round(len / 2)}m · Check focus & pace` },
+              { icon: '☕', title: 'Break & Brain Reset', value: minutesToTime12(rest), exact: minutesToHHMM(rest), note: `+${len}m · Step away from screen` },
+              { icon: '📝', title: 'Quick Recap & Next Step', value: minutesToTime12(recap), exact: minutesToHHMM(recap), note: `+${len + 10}m · Write 3-line takeaway` }
+            ];
+          }
+        },
+        {
+          id: 'reading_case',
+          tabLabel: '04 Reading & Cases',
+          emoji: '📖',
+          title: 'Reading & Case / Concept Review',
+          desc: 'Turn the dial to your Reading / Case Start Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Start Today',
+          dialLabels: ['SCAN', 'READ', 'SYNTH', 'REVIEW', 'CITE', 'DONE'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => todayISO(),
+          getTip: () => 'Skim headings and questions first so you know what details to watch for while reading.',
+          computeMilestones: (anchor) => {
+            const d = parseISODate(anchor);
+            return [
+              { icon: '👀', title: 'Preview & Question Scan', value: formatShortDate(d), exact: formatExactDate(d), note: 'Day 0 · Check headings, charts & prompts' },
+              { icon: '📖', title: 'Deep Reading Pass', value: formatShortDate(addDays(d, 1)), exact: formatExactDate(addDays(d, 1)), note: '+1d · Read carefully & mark key points' },
+              { icon: '🧩', title: 'Synthesis & Takeaways', value: formatShortDate(addDays(d, 2)), exact: formatExactDate(addDays(d, 2)), note: '+2d · Connect concepts & examples' },
+              { icon: '📌', title: 'Spaced Review Pass', value: formatShortDate(addDays(d, 5)), exact: formatExactDate(addDays(d, 5)), note: '+5d · Revisit highlights & questions' }
+            ];
+          }
+        },
+        {
+          id: 'assignment_due',
+          tabLabel: '05 Homework Pacer',
+          emoji: '📝',
+          title: 'Assignment / Problem Set Due Pacer',
+          desc: 'Turn the dial to your Assignment Due Date (paces backward)',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Due +7d',
+          dialLabels: ['DUE', 'CHECK', 'DRAFT', 'SOLVE', 'READ', 'START'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => addDaysISO(todayISO(), 7),
+          getTip: () => 'Starting early leaves breathing room when a number problem or rubric question gets tricky.',
+          computeMilestones: (anchor) => {
+            const due = parseISODate(anchor);
+            return [
+              { icon: '📋', title: 'Prompt & Rubric Breakdown', value: formatShortDate(addDays(due, -7)), exact: formatExactDate(addDays(due, -7)), note: '-7d · Read requirements & list tasks' },
+              { icon: '✍️', title: 'First Draft / Core Solutions', value: formatShortDate(addDays(due, -4)), exact: formatExactDate(addDays(due, -4)), note: '-4d · Complete main problems/sections' },
+              { icon: '🔍', title: 'Verification & Polish', value: formatShortDate(addDays(due, -2)), exact: formatExactDate(addDays(due, -2)), note: '-2d · Check units, steps & formatting' },
+              { icon: '📤', title: 'Submission Day', value: formatShortDate(due), exact: formatExactDate(due), note: 'Due date · Submit & save backup copy' }
+            ];
+          }
+        },
+        {
+          id: 'exam_countdown',
+          tabLabel: '06 Exam Prep',
+          emoji: '🎯',
+          title: 'Quiz & Exam Reverse-Pacer',
+          desc: 'Turn the dial to your Exam / Quiz Date (paces backward)',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Exam +14d',
+          dialLabels: ['EXAM', 'TAPER', 'MOCK', 'GAPS', 'DRILL', 'MAP'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => addDaysISO(todayISO(), 14),
+          getTip: () => 'Do timed practice sets and gap reviews before exam day—avoid heavy new topics on the eve.',
+          computeMilestones: (anchor) => {
+            const exam = parseISODate(anchor);
+            return [
+              { icon: '🗺️', title: 'Syllabus & Topic Map', value: formatShortDate(addDays(exam, -14)), exact: formatExactDate(addDays(exam, -14)), note: '-14d · List topics & spot weak areas' },
+              { icon: '🎯', title: 'Weak-Topic & Number Drill', value: formatShortDate(addDays(exam, -8)), exact: formatExactDate(addDays(exam, -8)), note: '-8d · Drill hardest concepts & formulas' },
+              { icon: '📝', title: 'Timed Practice / Mock Test', value: formatShortDate(addDays(exam, -4)), exact: formatExactDate(addDays(exam, -4)), note: '-4d · Simulate exam pacing & review misses' },
+              { icon: '🌙', title: 'Light Recap & Rest', value: formatShortDate(addDays(exam, -1)), exact: formatExactDate(addDays(exam, -1)), note: '-1d · Light formula review & early sleep' }
+            ];
+          }
+        },
+        {
+          id: 'lab_practical',
+          tabLabel: '07 Lab / Skill',
+          emoji: '🧪',
+          title: 'Lab, Coding & Practical Skill Pacer',
+          desc: 'Turn the dial to your Lab / Practical Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Lab Today',
+          dialLabels: ['PREP', 'RUN', 'TEST', 'REPORT', 'LOG', 'DONE'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => todayISO(),
+          getTip: () => 'Review procedures, formulas, or edge cases ahead of time so lab/practical time is smooth.',
+          computeMilestones: (anchor) => {
+            const d = parseISODate(anchor);
+            return [
+              { icon: '🧪', title: 'Procedure & Setup Prep', value: formatShortDate(d), exact: formatExactDate(d), note: 'Day 0 · Review steps, safety & inputs' },
+              { icon: '⚙️', title: 'Execution & Trial Run', value: formatShortDate(addDays(d, 1)), exact: formatExactDate(addDays(d, 1)), note: '+1d · Run steps & record observations' },
+              { icon: '📊', title: 'Data / Output Verification', value: formatShortDate(addDays(d, 2)), exact: formatExactDate(addDays(d, 2)), note: '+2d · Check numbers, edge cases & plots' },
+              { icon: '📄', title: 'Lab Write-Up / Debrief', value: formatShortDate(addDays(d, 4)), exact: formatExactDate(addDays(d, 4)), note: '+4d · Finalize findings & conclusions' }
+            ];
+          }
+        },
+        {
+          id: 'project_paper',
+          tabLabel: '08 Course Project',
+          emoji: '📂',
+          title: 'Course Project / Research Milestone',
+          desc: 'Turn the dial to your Project / Paper Due Date (paces backward)',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Due +21d',
+          dialLabels: ['DUE', 'FINAL', 'EDIT', 'DRAFT', 'OUTLINE', 'TOPIC'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => addDaysISO(todayISO(), 21),
+          getTip: () => 'Locking a clear outline early keeps drafting and revisions much lighter.',
+          computeMilestones: (anchor) => {
+            const due = parseISODate(anchor);
+            return [
+              { icon: '🧭', title: 'Topic & Outline Lock', value: formatShortDate(addDays(due, -21)), exact: formatExactDate(addDays(due, -21)), note: '-21d · Define scope, structure & sources' },
+              { icon: '🧱', title: 'Complete Rough Draft', value: formatShortDate(addDays(due, -10)), exact: formatExactDate(addDays(due, -10)), note: '-10d · Get full sections/build on paper' },
+              { icon: '✏️', title: 'Revision & Clarity Pass', value: formatShortDate(addDays(due, -4)), exact: formatExactDate(addDays(due, -4)), note: '-4d · Tighten logic, flow & citations' },
+              { icon: '✅', title: 'Final Proof & Submit', value: formatShortDate(addDays(due, -1)), exact: formatExactDate(addDays(due, -1)), note: '-1d · Final formatting check before due' }
+            ];
+          }
+        },
+        {
+          id: 'weekly_syllabus',
+          tabLabel: '09 Weekly Pace',
+          emoji: '🗓️',
+          title: 'Weekly Course & Syllabus Rhythm',
+          desc: 'Turn the dial to your Study Week Start Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'Week Today',
+          dialLabels: ['PLAN', 'MID', 'CATCHUP', 'REVIEW', 'RESET', 'AHEAD'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => todayISO(),
+          getTip: () => 'A mid-week catch-up checkpoint stops small backlogs from piling up over the weekend.',
+          computeMilestones: (anchor) => {
+            const d = parseISODate(anchor);
+            return [
+              { icon: '🗓️', title: 'Weekly Plan & Priorities', value: formatShortDate(d), exact: formatExactDate(d), note: 'Day 0 · Pick top 3 course/number goals' },
+              { icon: '⚡', title: 'Mid-Week Pace Check', value: formatShortDate(addDays(d, 3)), exact: formatExactDate(addDays(d, 3)), note: '+3d · Compare progress vs weekly plan' },
+              { icon: '🛠️', title: 'Catch-Up & Problem Buffer', value: formatShortDate(addDays(d, 5)), exact: formatExactDate(addDays(d, 5)), note: '+5d · Clear delayed drills or readings' },
+              { icon: '🔄', title: 'Weekly Review & Next Plan', value: formatShortDate(addDays(d, 7)), exact: formatExactDate(addDays(d, 7)), note: '+7d · Log wins & set next week anchor' }
+            ];
+          }
+        },
+        {
+          id: 'term_wrapup',
+          tabLabel: '10 Course Wrap',
+          emoji: '🎓',
+          title: 'Course / Term Wrap-Up & Archive',
+          desc: 'Turn the dial to your Course End / Finals Date',
+          inputType: 'date',
+          stepLabel: '1 Day',
+          resetText: 'End +7d',
+          dialLabels: ['WRAP', 'GRADES', 'NOTES', 'BACKUP', 'REFLECT', 'ARCH'],
+          subOptions: null,
+          defaultSub: null,
+          getDefaultAnchor: () => addDaysISO(todayISO(), 7),
+          getTip: () => 'Save clean notes, formula sheets, and project files while the course material is still fresh.',
+          computeMilestones: (anchor) => {
+            const end = parseISODate(anchor);
+            return [
+              { icon: '📊', title: 'Requirements & Grade Check', value: formatShortDate(addDays(end, -3)), exact: formatExactDate(addDays(end, -3)), note: '-3d · Verify all submissions & scores' },
+              { icon: '🎓', title: 'Course / Term Finish', value: formatShortDate(end), exact: formatExactDate(end), note: 'End date · Final class/exam wrap-up' },
+              { icon: '☁️', title: 'Notes & Files Backup', value: formatShortDate(addDays(end, 2)), exact: formatExactDate(addDays(end, 2)), note: '+2d · Organize & back up study folders' },
+              { icon: '📓', title: 'Lessons & Next Term Prep', value: formatShortDate(addDays(end, 4)), exact: formatExactDate(addDays(end, 4)), note: '+4d · Note what worked for next course' }
+            ];
+          }
+        }
+      ];
+
+      const STORAGE_KEY = 'handlevault_study_wheels_10_v1';
+
+      function buildDefaultState() {
+        const modeMap = {};
+        for (const mode of MODES) {
+          modeMap[mode.id] = {
+            anchor: mode.getDefaultAnchor(),
+            stepIndex: 0,
+            rotation: 0,
+            subOption: mode.defaultSub || null
+          };
+        }
+        return {
+          activeMode: 'number_drills',
+          theme: 'navy_study',
+          soundEnabled: true,
+          modes: modeMap
+        };
+      }
+
+      function loadState() {
+        const defaults = buildDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+
+          const state = {
+            activeMode: MODES.some((m) => m.id === parsed.activeMode) ? parsed.activeMode : defaults.activeMode,
+            theme: THEMES.some((t) => t.id === parsed.theme) ? parsed.theme : defaults.theme,
+            soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+            modes: {}
+          };
+
+          for (const mode of MODES) {
+            const savedMode = parsed.modes && parsed.modes[mode.id] ? parsed.modes[mode.id] : {};
+            const anchor = typeof savedMode.anchor === 'string' && savedMode.anchor.length > 0
+              ? savedMode.anchor
+              : mode.getDefaultAnchor();
+            const stepIndex = typeof savedMode.stepIndex === 'number' && Number.isFinite(savedMode.stepIndex)
+              ? savedMode.stepIndex
+              : 0;
+            const rotation = typeof savedMode.rotation === 'number' && Number.isFinite(savedMode.rotation)
+              ? savedMode.rotation
+              : stepIndex * DEGREES_PER_STEP;
+
+            let subOption = null;
+            if (mode.subOptions) {
+              const validSubs = mode.subOptions.map((s) => s.id);
+              subOption = validSubs.includes(savedMode.subOption) ? savedMode.subOption : mode.defaultSub;
+            }
+
+            state.modes[mode.id] = { anchor, stepIndex, rotation, subOption };
+          }
+          return state;
+        } catch (_err) {
+          return defaults;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_err) {}
+      }
+
+      let appState = loadState();
+      let audioCtx = null;
+
+      function playDialTick(accented) {
+        if (!appState.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          const startFreq = accented ? 640 : 500;
+          const endFreq = accented ? 250 : 200;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.03);
+
+          const peak = accented ? 0.05 : 0.032;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } catch (_err) {}
+      }
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundText = document.getElementById('soundText');
+      const themeDotsEl = document.getElementById('themeDots');
+      const modeTabsEl = document.getElementById('modeTabs');
+      const modeTitleIcon = document.getElementById('modeTitleIcon');
+      const modeTitleText = document.getElementById('modeTitleText');
+      const modeDesc = document.getElementById('modeDesc');
+      const subOptionsBox = document.getElementById('subOptionsBox');
+      const wheelPointer = document.getElementById('wheelPointer');
+      const wheelDisc = document.getElementById('wheelDisc');
+      const wheelMarks = document.getElementById('wheelMarks');
+      const innerRingMarks = document.getElementById('innerRingMarks');
+      const wheelHubBtn = document.getElementById('wheelHubBtn');
+      const hubEmoji = document.getElementById('hubEmoji');
+      const hubReadout = document.getElementById('hubReadout');
+      const hubExactDate = document.getElementById('hubExactDate');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const prevStepLabel = document.getElementById('prevStepLabel');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const nextStepLabel = document.getElementById('nextStepLabel');
+      const dateInput = document.getElementById('dateInput');
+      const timeInput = document.getElementById('timeInput');
+      const resetAnchorBtn = document.getElementById('resetAnchorBtn');
+      const anchorBadge = document.getElementById('anchorBadge');
+      const milestonesGrid = document.getElementById('milestonesGrid');
+      const tipEmoji = document.getElementById('tipEmoji');
+      const tipText = document.getElementById('tipText');
+
+      function getCurrentModeConfig() {
+        return MODES.find((m) => m.id === appState.activeMode) || MODES[0];
+      }
+
+      function getCurrentModeState() {
+        const mode = getCurrentModeConfig();
+        return appState.modes[mode.id];
+      }
+
+      function applyTheme(themeId) {
+        const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'navy_study';
+        appState.theme = valid;
+        document.body.setAttribute('data-theme', valid);
+        saveState();
+        renderThemeDots();
+      }
+
+      function renderThemeDots() {
+        themeDotsEl.innerHTML = '';
+        for (const theme of THEMES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-dot' + (appState.theme === theme.id ? ' active' : '');
+          btn.title = theme.name;
+          btn.setAttribute('aria-label', `${theme.name} theme`);
+          btn.style.backgroundColor = theme.fill;
+          btn.style.border = `2px solid ${theme.stroke}`;
+          btn.addEventListener('click', () => {
+            applyTheme(theme.id);
+            playDialTick(true);
+          });
+          themeDotsEl.appendChild(btn);
+        }
+      }
+
+      function renderSoundButton() {
+        soundToggleBtn.setAttribute('aria-pressed', String(appState.soundEnabled));
+        soundIcon.textContent = appState.soundEnabled ? '🔊' : '🔇';
+        soundText.textContent = appState.soundEnabled ? 'Soft Tick' : 'Muted';
+      }
+
+      function renderModeTabs() {
+        modeTabsEl.innerHTML = '';
+        for (const mode of MODES) {
+          const isActive = appState.activeMode === mode.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-tab' + (isActive ? ' active' : '');
+          btn.innerHTML = `<span aria-hidden="true">${mode.emoji}</span><span>${mode.tabLabel}</span>`;
+          btn.addEventListener('click', () => {
+            if (appState.activeMode !== mode.id) {
+              appState.activeMode = mode.id;
+              saveState();
+              playDialTick(true);
+              renderAll();
+            }
+          });
+          modeTabsEl.appendChild(btn);
+        }
+      }
+
+      function renderWheelFace(mode) {
+        const totalTicks = 24;
+        let svgMarkup = '';
+
+        for (let i = 0; i < totalTicks; i++) {
+          const angleDeg = i * DEGREES_PER_STEP;
+          const isMajor = i % 4 === 0;
+          const rad = ((angleDeg - 90) * Math.PI) / 180;
+          const rOuter = 154;
+          const rInner = isMajor ? 138 : 145;
+
+          const x1 = (160 + rInner * Math.cos(rad)).toFixed(2);
+          const y1 = (160 + rInner * Math.sin(rad)).toFixed(2);
+          const x2 = (160 + rOuter * Math.cos(rad)).toFixed(2);
+          const y2 = (160 + rOuter * Math.sin(rad)).toFixed(2);
+
+          svgMarkup += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? 'var(--tick-major)' : 'var(--tick-minor)'}" stroke-width="${isMajor ? '2.5' : '1.4'}" stroke-linecap="round" />`;
+
+          if (isMajor) {
+            const label = mode.dialLabels[i / 4] || '';
+            const rLabel = 120;
+            const lx = (160 + rLabel * Math.cos(rad)).toFixed(2);
+            const ly = (160 + rLabel * Math.sin(rad)).toFixed(2);
+            svgMarkup += `<text x="${lx}" y="${ly}" fill="var(--text-main)" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${angleDeg}, ${lx}, ${ly})" opacity="0.88">${label}</text>`;
+          }
+        }
+
+        wheelMarks.innerHTML = svgMarkup;
+      }
+
+      function renderInnerExactRing(mode, anchor, subOption) {
+        const milestones = mode.computeMilestones(anchor, subOption);
+        const angles = [-60, -20, 20, 60];
+        let ringSvg = '';
+
+        milestones.slice(0, 4).forEach((m, idx) => {
+          const deg = angles[idx] || 0;
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const rText = 74;
+          const tx = (110 + rText * Math.cos(rad)).toFixed(2);
+          const ty = (110 + rText * Math.sin(rad)).toFixed(2);
+          ringSvg += `<text x="${tx}" y="${ty}" fill="var(--accent)" font-size="8" font-weight="800" text-anchor="middle" dominant-baseline="middle">${m.value}</text>`;
+        });
+
+        innerRingMarks.innerHTML = ringSvg;
+      }
+
+      function pulsePointer() {
+        wheelPointer.classList.remove('nudge');
+        void wheelPointer.offsetWidth;
+        wheelPointer.classList.add('nudge');
+        setTimeout(() => wheelPointer.classList.remove('nudge'), 140);
+      }
+
+      function bounceHub() {
+        wheelHubBtn.classList.remove('bouncing');
+        void wheelHubBtn.offsetWidth;
+        wheelHubBtn.classList.add('bouncing');
+        setTimeout(() => wheelHubBtn.classList.remove('bouncing'), 370);
+      }
+
+      function formatAnchorShort(mode, anchor) {
+        if (mode.inputType === 'time') {
+          return minutesToTime12(timeToMinutes(anchor));
+        }
+        return formatShortDate(parseISODate(anchor));
+      }
+
+      function formatAnchorExact(mode, anchor) {
+        if (mode.inputType === 'time') {
+          return `24h: ${anchor}`;
+        }
+        return toISODate(parseISODate(anchor));
+      }
+
+      function renderActiveWheelAndMilestones() {
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+
+        modeTitleIcon.textContent = mode.emoji;
+        modeTitleText.textContent = mode.title;
+        modeDesc.textContent = mode.desc;
+
+        if (mode.subOptions && mode.subOptions.length > 0) {
+          subOptionsBox.style.display = 'inline-flex';
+          subOptionsBox.innerHTML = '';
+          for (const opt of mode.subOptions) {
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.className = 'sub-opt-btn' + (mState.subOption === opt.id ? ' active' : '');
+            optBtn.textContent = opt.label;
+            optBtn.addEventListener('click', () => {
+              mState.subOption = opt.id;
+              saveState();
+              playDialTick(true);
+              renderActiveWheelAndMilestones();
+            });
+            subOptionsBox.appendChild(optBtn);
+          }
+        } else {
+          subOptionsBox.style.display = 'none';
+          subOptionsBox.innerHTML = '';
+        }
+
+        renderWheelFace(mode);
+        renderInnerExactRing(mode, mState.anchor, mState.subOption);
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+
+        hubEmoji.textContent = mode.emoji;
+        const shortAnchor = formatAnchorShort(mode, mState.anchor);
+        const exactAnchor = formatAnchorExact(mode, mState.anchor);
+        hubReadout.textContent = shortAnchor;
+        hubExactDate.textContent = exactAnchor;
+        anchorBadge.textContent = `Anchor: ${shortAnchor} · ${exactAnchor}`;
+
+        prevStepLabel.textContent = `-${mode.stepLabel}`;
+        nextStepLabel.textContent = `+${mode.stepLabel}`;
+        resetAnchorBtn.textContent = mode.resetText;
+
+        if (mode.inputType === 'time') {
+          dateInput.style.display = 'none';
+          timeInput.style.display = 'inline-block';
+          timeInput.value = mState.anchor;
+        } else {
+          timeInput.style.display = 'none';
+          dateInput.style.display = 'inline-block';
+          dateInput.value = mState.anchor;
+        }
+
+        const milestones = mode.computeMilestones(mState.anchor, mState.subOption);
+        milestonesGrid.innerHTML = '';
+        for (const item of milestones) {
+          const card = document.createElement('div');
+          card.className = 'surface-card milestone-card';
+          card.innerHTML = `
+            <div class="milestone-top">
+              <span aria-hidden="true">${item.icon}</span>
+              <span>${item.title}</span>
+            </div>
+            <div class="milestone-value">${item.value}</div>
+            ${item.exact ? `<div class="milestone-exact">${item.exact}</div>` : ''}
+            <p class="milestone-note">${item.note}</p>
+          `;
+          milestonesGrid.appendChild(card);
+        }
+
+        tipEmoji.textContent = mode.emoji;
+        tipText.textContent = mode.getTip(mState.subOption);
+      }
+
+      function renderAll() {
+        applyTheme(appState.theme);
+        renderSoundButton();
+        renderModeTabs();
+        renderActiveWheelAndMilestones();
+      }
+
+      function applyStepDelta(deltaSteps, accented) {
+        if (!deltaSteps) return;
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+
+        mState.stepIndex += deltaSteps;
+        if (mode.inputType === 'time') {
+          mState.anchor = minutesToHHMM(timeToMinutes(mState.anchor) + deltaSteps * 15);
+        } else {
+          mState.anchor = addDaysISO(mState.anchor, deltaSteps);
+        }
+
+        saveState();
+        playDialTick(Boolean(accented));
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      }
+
+      let dragState = {
+        active: false,
+        pointerId: null,
+        lastAngle: 0,
+        remainderDeg: 0
+      };
+
+      function getPointerAngleDeg(clientX, clientY) {
+        const rect = wheelDisc.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      function startWheelDrag(e) {
+        if (dragState.active) return;
+        dragState.active = true;
+        dragState.pointerId = e.pointerId;
+        dragState.lastAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        dragState.remainderDeg = 0;
+
+        wheelDisc.classList.remove('snapping');
+        try {
+          wheelDisc.setPointerCapture(e.pointerId);
+        } catch (_err) {}
+      }
+
+      function moveWheelDrag(e) {
+        if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+
+        const currentAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        let deltaDeg = currentAngle - dragState.lastAngle;
+
+        if (deltaDeg > 180) deltaDeg -= 360;
+        if (deltaDeg < -180) deltaDeg += 360;
+
+        dragState.lastAngle = currentAngle;
+
+        const mState = getCurrentModeState();
+        mState.rotation += deltaDeg;
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+
+        dragState.remainderDeg += deltaDeg;
+        if (Math.abs(dragState.remainderDeg) >= DEGREES_PER_STEP) {
+          const steps = Math.trunc(dragState.remainderDeg / DEGREES_PER_STEP);
+          dragState.remainderDeg -= steps * DEGREES_PER_STEP;
+          applyStepDelta(steps, false);
+        }
+      }
+
+      function finishWheelDrag(e) {
+        if (!dragState.active) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+
+        const releasedId = dragState.pointerId;
+        dragState.active = false;
+        dragState.pointerId = null;
+        dragState.remainderDeg = 0;
+
+        try {
+          if (releasedId !== undefined && releasedId !== null) {
+            wheelDisc.releasePointerCapture(releasedId);
+          }
+        } catch (_err) {}
+
+        const mState = getCurrentModeState();
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        wheelDisc.style.transform = `rotate(${mState.rotation}deg)`;
+        saveState();
+      }
+
+      wheelDisc.addEventListener('pointerdown', startWheelDrag);
+      wheelDisc.addEventListener('pointermove', moveWheelDrag);
+      wheelDisc.addEventListener('pointerup', finishWheelDrag);
+      wheelDisc.addEventListener('pointercancel', finishWheelDrag);
+      window.addEventListener('pointerup', finishWheelDrag);
+
+      wheelDisc.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const mState = getCurrentModeState();
+          mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+          wheelDisc.classList.add('snapping');
+          applyStepDelta(1, false);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const mState = getCurrentModeState();
+          mState.rotation = (mState.stepIndex - 1) * DEGREES_PER_STEP;
+          wheelDisc.classList.add('snapping');
+          applyStepDelta(-1, false);
+        }
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        saveState();
+        renderSoundButton();
+        if (appState.soundEnabled) {
+          playDialTick(true);
+        }
+      });
+
+      wheelHubBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        bounceHub();
+        applyStepDelta(1, true);
+      });
+
+      prevStepBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex - 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        applyStepDelta(-1, false);
+      });
+
+      nextStepBtn.addEventListener('click', () => {
+        const mState = getCurrentModeState();
+        mState.rotation = (mState.stepIndex + 1) * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        applyStepDelta(1, false);
+      });
+
+      dateInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const mState = getCurrentModeState();
+        const prevDate = parseISODate(mState.anchor);
+        const nextDate = parseISODate(e.target.value);
+        const diffDays = Math.round((nextDate - prevDate) / 86400000);
+
+        mState.anchor = e.target.value;
+        mState.stepIndex += diffDays;
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      });
+
+      timeInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        const mState = getCurrentModeState();
+        const prevMins = timeToMinutes(mState.anchor);
+        const nextMins = timeToMinutes(e.target.value);
+        const diffSteps = Math.round((nextMins - prevMins) / 15);
+
+        mState.anchor = e.target.value;
+        mState.stepIndex += diffSteps;
+        mState.rotation = mState.stepIndex * DEGREES_PER_STEP;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        renderActiveWheelAndMilestones();
+      });
+
+      resetAnchorBtn.addEventListener('click', () => {
+        const mode = getCurrentModeConfig();
+        const mState = getCurrentModeState();
+        const freshAnchor = mode.getDefaultAnchor();
+
+        mState.anchor = freshAnchor;
+        mState.stepIndex = 0;
+        mState.rotation = 0;
+        wheelDisc.classList.add('snapping');
+        saveState();
+        playDialTick(true);
+        pulsePointer();
+        bounceHub();
+        renderActiveWheelAndMilestones();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
